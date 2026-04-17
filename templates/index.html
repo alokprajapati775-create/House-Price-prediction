@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Predict house prices across India using AI/ML. Get instant price estimates for Bengaluru, Mumbai, Pune, Ahmedabad and more.">
+  <title>House Price Predictor — India</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+</head>
+<body>
+  <!-- Background Orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="badge">
+        <span class="dot"></span>
+        ML-Powered Predictions
+      </div>
+      <h1>House Price Predictor</h1>
+      <p class="subtitle">Get instant price estimates for properties across Bengaluru, Mumbai, Pune, Ahmedabad &amp; more using our Random Forest ML model</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-grid">
+      <!-- Input Form Card -->
+      <section class="card" id="input-card">
+        <div class="card-header">
+          <div class="icon">📊</div>
+          <div>
+            <h2>Property Details</h2>
+            <p>Enter the details below</p>
+          </div>
+        </div>
+
+        <form id="prediction-form" autocomplete="off">
+          <!-- Area -->
+          <div class="form-group">
+            <label for="area_sqft">Area (sq.ft)</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📐</span>
+              <input
+                type="number"
+                id="area_sqft"
+                class="form-input"
+                placeholder="e.g. 1200"
+                min="100"
+                max="10000"
+                step="1"
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Bedrooms -->
+          <div class="form-group">
+            <label for="bedrooms">Rooms</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🛏️</span>
+              <select id="bedrooms" class="form-select" required>
+                <option value="" disabled selected>Select rooms</option>
+                <option value="0">RK (Room Kitchen)</option>
+                <option value="1">1 BHK</option>
+                <option value="2">2 BHK</option>
+                <option value="3">3 BHK</option>
+                <option value="4">4 BHK</option>
+                <option value="5">5 BHK</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bathrooms -->
+          <div class="form-group">
+            <label for="bathrooms">Bathrooms</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🚿</span>
+              <select id="bathrooms" class="form-select" required>
+                <option value="" disabled selected>Select bathrooms</option>
+                <option value="1">1 Bathroom</option>
+                <option value="2">2 Bathrooms</option>
+                <option value="3">3 Bathrooms</option>
+                <option value="4">4 Bathrooms</option>
+                <option value="5">5 Bathrooms</option>
+                <option value="6">6 Bathrooms</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="form-group">
+            <label for="location">Location</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📍</span>
+              <select id="location" class="form-select" required>
+                <option value="" disabled selected>Loading locations...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-predict" id="btn-predict">
+            <span class="spinner"></span>
+            <span class="btn-text">🔮 Predict Price</span>
+            <span class="btn-loading-text">Analyzing...</span>
+          </button>
+
+          <!-- Error Message -->
+          <div class="error-message" id="error-message">
+            <span>⚠️</span>
+            <span class="error-text"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Result Card -->
+      <section class="card result-card" id="result-card">
+        <div class="card-header">
+          <div class="icon">💰</div>
+          <div>
+            <h2>Price Estimate</h2>
+            <p>AI-powered prediction</p>
+          </div>
+        </div>
+
+        <!-- Placeholder -->
+        <div class="result-placeholder" id="result-placeholder">
+          <div class="placeholder-icon">🏠</div>
+          <h3>Ready to Predict</h3>
+          <p>Fill in the property details and click "Predict Price" to get an instant estimate</p>
+        </div>
+
+        <!-- Result Content -->
+        <div class="result-content" id="result-content">
+          <div class="price-display">
+            <div class="price-label">Estimated Price</div>
+            <div class="price-value" id="price-value">₹0.00</div>
+            <div class="price-unit">Indian Rupees (Lakhs)</div>
+          </div>
+
+          <!-- Confidence Range -->
+          <div class="confidence-section">
+            <div class="confidence-header">
+              <span>📊</span> Confidence Range (±10%)
+            </div>
+            <div class="confidence-bar-container">
+              <div class="confidence-bar"></div>
+            </div>
+            <div class="confidence-values">
+              <div class="confidence-bound">
+                <div class="label">Low</div>
+                <div class="value" id="conf-low">—</div>
+              </div>
+              <div class="confidence-center">Predicted Value</div>
+              <div class="confidence-bound">
+                <div class="label">High</div>
+                <div class="value" id="conf-high">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Summary -->
+          <div class="input-summary">
+            <h4>Property Summary</h4>
+            <div class="input-summary-grid">
+              <div class="summary-item">
+                <span class="s-icon">📐</span>
+                <span class="s-label">Area</span>
+                <span class="s-value" id="sum-area">—</span>
+              </div>
+              <div class="summary-item">
+                <span class="s-icon">🛏️</span>
+                <span class="s-label">Bedrooms</span>
+                <span class="s-value" id="sum-bedrooms">—</span>
+              </div>
+              <div class="summary-item">
+                <span class="s-icon">🚿</span>
+                <span class="s-label">Bathrooms</span>
+                <span class="s-value" id="sum-bathrooms">—</span>
+              </div>
+              <div class="summary-item">
+                <span class="s-icon">📍</span>
+                <span class="s-label">Location</span>
+                <span class="s-value" id="sum-location">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Built with ML · Random Forest Regressor · 8000+ Data Points · 57 Locations</p>
+      <div class="tech-stack">
+        <span class="tech-tag">Python</span>
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">scikit-learn</span>
+        <span class="tech-tag">Random Forest</span>
+        <span class="tech-tag">HTML/CSS/JS</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
